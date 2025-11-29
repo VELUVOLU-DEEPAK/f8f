@@ -48,6 +48,8 @@ export function TelegramDialog({
   onSave,
   availableParameters = {},
 }: TelegramDialogProps) {
+  const [isLoading, setIsLoading] = useState(false);
+  const [isError, setIsError] = useState(false);
   const [formData, setFormData] = useState<TelegramFormData>({
     chatId: initialData?.chatId || "",
     message: initialData?.message || "",
@@ -78,6 +80,16 @@ export function TelegramDialog({
   };
 
   const handleSave = () => {
+    setIsLoading(true);
+    setIsError(false);
+
+    if (validateForm()) {
+      onSave(formData);
+      onOpenChange(false);
+    }
+
+    setIsLoading(false);
+  };
     if (validateForm()) {
       onSave(formData);
       onOpenChange(false);
@@ -106,6 +118,16 @@ export function TelegramDialog({
                   <SelectValue placeholder="Select parameter from webhook or workflow" />
                 </SelectTrigger>
                 <SelectContent>
+                  {isLoading && (
+                    <SelectItem value="loading" disabled>
+                      Loading...
+                    </SelectItem>
+                  )}
+                  {isError && (
+                    <SelectItem value="error" disabled>
+                      Error loading parameters
+                    </SelectItem>
+                  )}
                   {/* Workflow Parameters */}
                   {Object.keys(availableParameters).some(
                     (key) =>
@@ -234,6 +256,16 @@ export function TelegramDialog({
                   <SelectValue placeholder="Select parameter from webhook or workflow" />
                 </SelectTrigger>
                 <SelectContent>
+                  {isLoading && (
+                    <SelectItem value="loading" disabled>
+                      Loading...
+                    </SelectItem>
+                  )}
+                  {isError && (
+                    <SelectItem value="error" disabled>
+                      Error loading parameters
+                    </SelectItem>
+                  )}
                   {/* Workflow Parameters */}
                   {Object.keys(availableParameters).some(
                     (key) =>
@@ -351,7 +383,13 @@ export function TelegramDialog({
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button onClick={handleSave}>Save Configuration</Button>
+          <Button onClick={handleSave} disabled={isLoading || isError}>
+            {isLoading
+              ? "Loading..."
+              : isError
+              ? "Error"
+              : "Save Configuration"}
+          </Button>
         </div>
       </DialogContent>
     </Dialog>
