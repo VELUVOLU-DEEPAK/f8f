@@ -5,17 +5,23 @@ import type { Credential } from "../mutation/credentials";
 export type { Credential };
 
 export const useCredentialsQuery = () => {
-  return useQuery({
+  const query = useQuery({ 
     queryKey: ["credentials"],
     queryFn: async (): Promise<Credential[]> => {
       const response = await axiosInstance.get("/api/v1/credential");
       return response.data;
     },
   });
+
+  return {
+    ...query,
+    isLoading: query.isLoading,
+    error: query.error,
+  };
 };
 
 export const useCredentialQuery = (id: string) => {
-  return useQuery({
+  const query = useQuery({ 
     queryKey: ["credential", id],
     queryFn: async (): Promise<Credential> => {
       const response = await axiosInstance.get(`/api/v1/credential/${id}`);
@@ -23,4 +29,10 @@ export const useCredentialQuery = (id: string) => {
     },
     enabled: !!id,
   });
+
+  return {
+    ...query,
+    isLoading: query.isLoading,
+    error: query.error,
+  };
 };
