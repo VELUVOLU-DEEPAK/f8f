@@ -54,7 +54,29 @@ app.use("/api/v1/*", async (c, next) => {
   }
 });
 
-app.use("/api/auth/*", async (c) => {
+import { rateLimit } from './middleware/rate-limit';
+
+const redisClient = {
+  get: async (key: string) => {
+    const value = await c.env.DB.get(key);
+    return value
+  },
+  set: async (key: string, value: string, options?: { ex?: number }) => {
+    if (options?.ex) {
+      await c.env.DB.put(key, value, { expirationTtl: options.ex })
+    } else {
+      await c.env.DB.put(key, value)
+    }
+  }
+}
+
+app.use("/api/auth/*", rateLimit({
+  limit: 5,
+  duration: 60 * 10, // 10 minutes
+  message: 'Too many failed attempts. Please try again in 10 minutes.',
+  redis: redisClient,
+  keyPrefix: 'auth_rl'
+}), async (c) => {
   const request = c.req.raw;
   try {
     const response = await auth.handler(request);
