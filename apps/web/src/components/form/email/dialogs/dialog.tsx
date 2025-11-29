@@ -53,6 +53,9 @@ export function EmailDialog({
   onSave,
   availableParameters = {},
 }: EmailDialogProps) {
+  const [isLoading, setIsLoading] = useState(false); // Simulate loading state
+  const [isError, setIsError] = useState(false);
+
   const [formData, setFormData] = useState<EmailFormData>({
     to: initialData?.to || "",
     subject: initialData?.subject || "",
@@ -181,6 +184,16 @@ export function EmailDialog({
                   <SelectValue placeholder="Select parameter from webhook or workflow" />
                 </SelectTrigger>
                 <SelectContent>
+                  {isLoading && (
+                    <SelectItem value="loading" disabled>
+                      Loading parameters...
+                    </SelectItem>
+                  )}
+                  {isError && (
+                    <SelectItem value="error" disabled>
+                      Failed to load parameters
+                    </SelectItem>
+                  )}
                   {/* Workflow Parameters */}
                   {Object.keys(availableParameters).some(
                     (key) =>
@@ -311,6 +324,16 @@ export function EmailDialog({
                   <SelectValue placeholder="Select parameter from webhook or workflow" />
                 </SelectTrigger>
                 <SelectContent>
+                  {isLoading && (
+                    <SelectItem value="loading" disabled>
+                      Loading parameters...
+                    </SelectItem>
+                  )}
+                  {isError && (
+                    <SelectItem value="error" disabled>
+                      Failed to load parameters
+                    </SelectItem>
+                  )}
                   {/* Workflow Parameters */}
                   {Object.keys(availableParameters).some(
                     (key) =>
@@ -437,6 +460,16 @@ export function EmailDialog({
                   <SelectValue placeholder="Select parameter from webhook or workflow" />
                 </SelectTrigger>
                 <SelectContent>
+                  {isLoading && (
+                    <SelectItem value="loading" disabled>
+                      Loading parameters...
+                    </SelectItem>
+                  )}
+                  {isError && (
+                    <SelectItem value="error" disabled>
+                      Failed to load parameters
+                    </SelectItem>
+                  )}
                   {/* Workflow Parameters */}
                   {Object.keys(availableParameters).some(
                     (key) =>
@@ -554,7 +587,9 @@ export function EmailDialog({
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button onClick={handleSave}>Save Configuration</Button>
+          <Button onClick={handleSave} disabled={isLoading || isError}>
+            {isLoading ? "Loading..." : "Save Configuration"}
+          </Button>
         </div>
       </DialogContent>
     </Dialog>

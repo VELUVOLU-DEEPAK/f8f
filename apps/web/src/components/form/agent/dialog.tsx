@@ -48,7 +48,7 @@ export function AgentDialog({
   // Only render when dialog is open to prevent unnecessary API calls
   if (!isOpen) return null;
 
-  const { data: credentials } = useCredentialsQuery();
+  const { data: credentials, isLoading, isError } = useCredentialsQuery();
 
   const openaiCredentials =
     credentials?.filter((c: Credential) => c.platform === "openrouter") || [];
@@ -100,19 +100,29 @@ export function AgentDialog({
                     <SelectValue placeholder="Select OpenRouter credentials" />
                   </SelectTrigger>
                   <SelectContent>
+                    {isLoading && (
+                      <SelectItem value="loading" disabled>
+                        Loading credentials...
+                      </SelectItem>
+                    )}
+                    {isError && (
+                      <SelectItem value="error" disabled>
+                        Failed to load credentials
+                      </SelectItem>
+                    )}
                     {openaiCredentials.map((cred: Credential) => (
                       <SelectItem key={cred._id} value={cred._id}>
                         {cred.title}
                       </SelectItem>
                     ))}
-                    {openaiCredentials.length === 0 && (
+                    {!isLoading && !isError && openaiCredentials.length === 0 && (
                       <SelectItem value="no-credentials" disabled>
                         No OpenRouter credentials available
                       </SelectItem>
                     )}
                   </SelectContent>
                 </Select>
-                {openaiCredentials.length === 0 && (
+                {!isLoading && !isError && openaiCredentials.length === 0 && (
                   <Button
                     type="button"
                     variant="outline"
@@ -167,8 +177,13 @@ export function AgentDialog({
           />
 
           <DialogFooter>
-            <Button type="submit" disabled={form.state.isSubmitting}>
-              {form.state.isSubmitting ? "Saving..." : "Save Configuration"}
+            <Button
+              type="submit"
+              disabled={form.state.isSubmitting || isLoading || isError}
+            >
+              {form.state.isSubmitting
+                ? "Saving..."
+                : "Save Configuration"}
             </Button>
           </DialogFooter>
         </form>
