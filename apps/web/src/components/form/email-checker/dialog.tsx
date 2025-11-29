@@ -57,7 +57,7 @@ export function EmailCheckerDialog({
   // Only render when dialog is open to prevent unnecessary API calls
   if (!isOpen) return null;
 
-  const { data: credentials } = useCredentialsQuery();
+  const { data: credentials, isLoading, isError } = useCredentialsQuery();
 
   const gmailCredentials =
     credentials?.filter((c: Credential) => c.platform === "gmail") || [];
@@ -108,6 +108,16 @@ export function EmailCheckerDialog({
                     <SelectValue placeholder="Select Gmail credentials" />
                   </SelectTrigger>
                   <SelectContent>
+                    {isLoading && (
+                      <SelectItem value="loading" disabled>
+                        Loading...
+                      </SelectItem>
+                    )}
+                    {isError && (
+                      <SelectItem value="error" disabled>
+                        Error loading credentials
+                      </SelectItem>
+                    )}
                     {gmailCredentials.map((cred: Credential) => (
                       <SelectItem key={cred._id} value={cred._id}>
                         {cred.title}
@@ -148,6 +158,16 @@ export function EmailCheckerDialog({
                     <SelectValue placeholder="Select check interval" />
                   </SelectTrigger>
                   <SelectContent>
+                    {isLoading && (
+                      <SelectItem value="loading" disabled>
+                        Loading...
+                      </SelectItem>
+                    )}
+                    {isError && (
+                      <SelectItem value="error" disabled>
+                        Error loading credentials
+                      </SelectItem>
+                    )}
                     {pollOptions.map((option) => (
                       <SelectItem key={option.value} value={option.value}>
                         {option.label}
@@ -160,6 +180,19 @@ export function EmailCheckerDialog({
           />
 
           <DialogFooter>
+            <Button
+              type="submit"
+              disabled={form.state.isSubmitting || isLoading || isError}
+            >
+              {form.state.isSubmitting
+                ? "Saving..."
+                : isLoading
+                ? "Loading..."
+                : isError
+                ? "Error"
+                : "Save Configuration"}
+            </Button>
+          </DialogFooter>
             <Button type="submit" disabled={form.state.isSubmitting}>
               {form.state.isSubmitting ? "Saving..." : "Save Configuration"}
             </Button>
