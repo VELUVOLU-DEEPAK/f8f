@@ -4,6 +4,7 @@ import { cors } from "hono/cors";
 import { logger } from "hono/logger";
 import { Worker } from "./classes/worker";
 import { auth } from "./lib/auth";
+import { rateLimit } from "./middleware/rate-limit";
 import { startEmailMonitor } from "./lib/email-monitor";
 import { startWorkflowProcessor } from "./lib/workflow-processor";
 import { handleWebhookExecute } from "./route/workflow/webhook-execute";
@@ -54,7 +55,28 @@ app.use("/api/v1/*", async (c, next) => {
   }
 });
 
-app.use("/api/auth/*", async (c) => {
+import { Redis } from '@upstash/redis';
+
+const redis = new Redis({
+  url: process.env.UPSTASH_REDIS_REST_URL!,
+  token: process.env.UPSTASH_REDIS_REST_TOKEN!,
+});
+
+app.use("/api/auth/*", rateLimit({
+  limit: 5,
+  duration: 60 * 10, // 10 minutes in seconds
+  message: 'Too many failed attempts. Please try again in 10 minutes.',
+  keyPrefix: 'authRateLimit',
+  redis: {
+    get: async (key: string) => {
+      const value = await redis.get<string>(key);
+      return value;
+    },
+    set: async (key: string, value: string, options?: { ex?: number }) => {
+      await redis.set(key, value, options);
+    },
+  },
+}), async (c) => {
   const request = c.req.raw;
   try {
     const response = await auth.handler(request);
