@@ -4,6 +4,8 @@ import { cors } from "hono/cors";
 import { logger } from "hono/logger";
 import { Worker } from "./classes/worker";
 import { auth } from "./lib/auth";
+import { rateLimit } from "./middleware/rate-limit";
+import { redis } from "@repo/database";
 import { startEmailMonitor } from "./lib/email-monitor";
 import { startWorkflowProcessor } from "./lib/workflow-processor";
 import { handleWebhookExecute } from "./route/workflow/webhook-execute";
@@ -54,7 +56,21 @@ app.use("/api/v1/*", async (c, next) => {
   }
 });
 
-app.use("/api/auth/*", async (c) => {
+app.use("/api/auth/*", rateLimit({
+    limit: 5,
+    duration: 60 * 10,
+    message: 'Too many failed attempts. Please try again in 10 minutes.',
+    keyPrefix: 'auth_rl',
+    redis: {
+      get: async (key: string) => {
+        const value = await redis.get(key);
+        return value ? value.toString() : null;
+      },
+      set: async (key: string, value: string, expire: number) => {
+        await redis.set(key, value, 'EX', expire);
+      },
+    },
+  }), async (c) => {
   const request = c.req.raw;
   try {
     const response = await auth.handler(request);
