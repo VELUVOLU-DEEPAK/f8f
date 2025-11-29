@@ -8,6 +8,7 @@ import { startEmailMonitor } from "./lib/email-monitor";
 import { startWorkflowProcessor } from "./lib/workflow-processor";
 import { handleWebhookExecute } from "./route/workflow/webhook-execute";
 import { appRouter } from "./routers";
+import { rateLimit } from "./middleware/rate-limit";
 
 interface User {
   id: string;
@@ -54,7 +55,13 @@ app.use("/api/v1/*", async (c, next) => {
   }
 });
 
-app.use("/api/auth/*", async (c) => {
+const authRateLimit = rateLimit({
+  limit: 5,
+  windowMs: 10 * 60 * 1000, // 10 minutes
+  message: 'Too many failed attempts. Please try again after 10 minutes.'
+});
+
+app.use("/api/auth/*", authRateLimit, async (c) => {
   const request = c.req.raw;
   try {
     const response = await auth.handler(request);
