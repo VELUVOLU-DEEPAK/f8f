@@ -54,10 +54,22 @@ app.use("/api/v1/*", async (c, next) => {
   }
 });
 
-app.use("/api/auth/*", async (c) => {
+import { authRateLimit } from './middleware/rate-limit';
+
+app.use("/api/auth/*", authRateLimit({
+  failedAttempts: 5,
+  blockDurationMs: 10 * 60 * 1000,
+  keyGenerator: (c) => c.req.ip,
+}), async (c) => {
   const request = c.req.raw;
   try {
     const response = await auth.handler(request);
+    const authRateLimitContext = c.get('authRateLimit');
+    if (response.status !== 200 && authRateLimitContext) {
+      authRateLimitContext.increment();
+    } else if (response.status === 200 && authRateLimitContext) {
+      authRateLimitContext.clear();
+    }
     return response;
   } catch (error) {
     console.error("Auth error:", error);
