@@ -46,7 +46,7 @@ export function SendResponseDialog({
   // Only render when dialog is open to prevent unnecessary API calls
   if (!isOpen) return null;
 
-  const { data: credentials } = useCredentialsQuery();
+  const { data: credentials, isLoading, isError } = useCredentialsQuery();
 
   const gmailCredentials =
     credentials?.filter((c: Credential) => c.platform === "gmail") || [];
@@ -127,19 +127,29 @@ export function SendResponseDialog({
                     <SelectValue placeholder="Select Gmail credentials" />
                   </SelectTrigger>
                   <SelectContent>
+                    {isLoading && (
+                      <SelectItem value="loading" disabled>
+                        Loading credentials...
+                      </SelectItem>
+                    )}
+                    {isError && (
+                      <SelectItem value="error" disabled>
+                        Failed to load credentials
+                      </SelectItem>
+                    )}
                     {gmailCredentials.map((cred: Credential) => (
                       <SelectItem key={cred._id} value={cred._id}>
                         {cred.title}
                       </SelectItem>
                     ))}
-                    {gmailCredentials.length === 0 && (
+                    {!isLoading && !isError && gmailCredentials.length === 0 && (
                       <SelectItem value="no-credentials" disabled>
                         No Gmail credentials available
                       </SelectItem>
                     )}
                   </SelectContent>
                 </Select>
-                {gmailCredentials.length === 0 && (
+                {!isLoading && !isError && gmailCredentials.length === 0 && (
                   <p className="mt-2 text-muted-foreground text-sm">
                     No Gmail credentials available. Please add one in the
                     Credentials page.
@@ -155,8 +165,13 @@ export function SendResponseDialog({
           />
 
           <DialogFooter>
-            <Button type="submit" disabled={form.state.isSubmitting}>
-              {form.state.isSubmitting ? "Saving..." : "Save Configuration"}
+            <Button
+              type="submit"
+              disabled={form.state.isSubmitting || isLoading || isError}
+            >
+              {form.state.isSubmitting
+                ? "Saving..."
+                : "Save Configuration"}
             </Button>
           </DialogFooter>
         </form>
