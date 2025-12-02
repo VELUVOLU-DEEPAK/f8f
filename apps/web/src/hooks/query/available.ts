@@ -29,6 +29,7 @@ export const useAvailableTriggersQuery = () => {
       const response = await axiosInstance.get("/api/v1/available/triggers");
       return response.data;
     },
+    retry: false,
   });
 };
 
@@ -42,6 +43,7 @@ export const useAvailableTriggerQuery = (id: string) => {
       return response.data;
     },
     enabled: !!id,
+    retry: false,
   });
 };
 
@@ -52,6 +54,7 @@ export const useAvailableActionsQuery = () => {
       const response = await axiosInstance.get("/api/v1/available/actions");
       return response.data;
     },
+    retry: false,
   });
 };
 
@@ -65,6 +68,7 @@ export const useAvailableActionQuery = (id: string) => {
       return response.data;
     },
     enabled: !!id,
+    retry: false,
   });
 };
 
@@ -75,6 +79,7 @@ export const useAvailableCredentialsQuery = () => {
       const response = await axiosInstance.get("/api/v1/available/credentials");
       return response.data;
     },
+    retry: false,
   });
 };
 
@@ -88,5 +93,6 @@ export const useAvailableCredentialQuery = (id: string) => {
       return response.data;
     },
     enabled: !!id,
+    retry: false,
   });
 };
