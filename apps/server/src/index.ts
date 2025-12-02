@@ -2,6 +2,7 @@ import "dotenv/config";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
+import { rateLimiter } from "./middleware/rate-limiter";
 import { Worker } from "./classes/worker";
 import { auth } from "./lib/auth";
 import { startEmailMonitor } from "./lib/email-monitor";
@@ -36,7 +37,7 @@ app.use(
   }),
 );
 
-app.all("/api/webhook/execute/:workflowId/*", handleWebhookExecute);
+app.all("/api/webhook/execute/:workflowId/*", rateLimiter({ limit: 10, windowMs: 60000 }), handleWebhookExecute);
 
 app.use("/api/v1/*", async (c, next) => {
   try {
