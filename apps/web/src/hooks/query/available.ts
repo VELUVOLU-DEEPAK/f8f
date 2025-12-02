@@ -23,6 +23,21 @@ export type AvailableCredentialsApplication = {
 };
 
 export const useAvailableTriggersQuery = () => {
+  const query = useQuery({
+    queryKey: ["available", "triggers"],
+    queryFn: async (): Promise<AvailableTrigger[]> => {
+      const response = await axiosInstance.get("/api/v1/available/triggers");
+      return response.data;
+    },
+  });
+
+  return {
+    ...query,
+    isLoading: query.isLoading,
+    error: query.error,
+    data: query.data,
+  };
+};
   return useQuery({
     queryKey: ["available", "triggers"],
     queryFn: async (): Promise<AvailableTrigger[]> => {
@@ -33,6 +48,24 @@ export const useAvailableTriggersQuery = () => {
 };
 
 export const useAvailableTriggerQuery = (id: string) => {
+  const query = useQuery({
+    queryKey: ["available", "triggers", id],
+    queryFn: async (): Promise<AvailableTrigger> => {
+      const response = await axiosInstance.get(
+        `/api/v1/available/triggers/${id}`,
+      );
+      return response.data;
+    },
+    enabled: !!id,
+  });
+
+  return {
+    ...query,
+    isLoading: query.isLoading,
+    error: query.error,
+    data: query.data,
+  };
+};
   return useQuery({
     queryKey: ["available", "triggers", id],
     queryFn: async (): Promise<AvailableTrigger> => {
@@ -46,6 +79,21 @@ export const useAvailableTriggerQuery = (id: string) => {
 };
 
 export const useAvailableActionsQuery = () => {
+  const query = useQuery({
+    queryKey: ["available", "actions"],
+    queryFn: async (): Promise<AvailableAction[]> => {
+      const response = await axiosInstance.get("/api/v1/available/actions");
+      return response.data;
+    },
+  });
+
+  return {
+    ...query,
+    isLoading: query.isLoading,
+    error: query.error,
+    data: query.data,
+  };
+};
   return useQuery({
     queryKey: ["available", "actions"],
     queryFn: async (): Promise<AvailableAction[]> => {
@@ -56,6 +104,24 @@ export const useAvailableActionsQuery = () => {
 };
 
 export const useAvailableActionQuery = (id: string) => {
+  const query = useQuery({
+    queryKey: ["available", "actions", id],
+    queryFn: async (): Promise<AvailableAction> => {
+      const response = await axiosInstance.get(
+        `/api/v1/available/actions/${id}`,
+      );
+      return response.data;
+    },
+    enabled: !!id,
+  });
+
+  return {
+    ...query,
+    isLoading: query.isLoading,
+    error: query.error,
+    data: query.data,
+  };
+};
   return useQuery({
     queryKey: ["available", "actions", id],
     queryFn: async (): Promise<AvailableAction> => {
@@ -69,6 +135,21 @@ export const useAvailableActionQuery = (id: string) => {
 };
 
 export const useAvailableCredentialsQuery = () => {
+  const query = useQuery({
+    queryKey: ["available", "credentials"],
+    queryFn: async (): Promise<AvailableCredentialsApplication[]> => {
+      const response = await axiosInstance.get("/api/v1/available/credentials");
+      return response.data;
+    },
+  });
+
+  return {
+    ...query,
+    isLoading: query.isLoading,
+    error: query.error,
+    data: query.data,
+  };
+};
   return useQuery({
     queryKey: ["available", "credentials"],
     queryFn: async (): Promise<AvailableCredentialsApplication[]> => {
@@ -79,6 +160,24 @@ export const useAvailableCredentialsQuery = () => {
 };
 
 export const useAvailableCredentialQuery = (id: string) => {
+  const query = useQuery({
+    queryKey: ["available", "credentials", id],
+    queryFn: async (): Promise<AvailableCredentialsApplication> => {
+      const response = await axiosInstance.get(
+        `/api/v1/available/credentials/${id}`,
+      );
+      return response.data;
+    },
+    enabled: !!id,
+  });
+
+  return {
+    ...query,
+    isLoading: query.isLoading,
+    error: query.error,
+    data: query.data,
+  };
+};
   return useQuery({
     queryKey: ["available", "credentials", id],
     queryFn: async (): Promise<AvailableCredentialsApplication> => {
