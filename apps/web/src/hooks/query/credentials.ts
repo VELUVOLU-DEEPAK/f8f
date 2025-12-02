@@ -11,6 +11,7 @@ export const useCredentialsQuery = () => {
       const response = await axiosInstance.get("/api/v1/credential");
       return response.data;
     },
+    retry: false,
   });
 };
 
@@ -22,5 +23,6 @@ export const useCredentialQuery = (id: string) => {
       return response.data;
     },
     enabled: !!id,
+    retry: false,
   });
 };
