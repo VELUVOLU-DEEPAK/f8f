@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { rateLimiter } from "@/middleware/rateLimiter";
 import {
   handleAvailableActionsGet,
   handleAvailableActionsGetAll,
@@ -36,6 +37,9 @@ import { handleWorkflowGet, handleWorkflowGetAll } from "@/route/workflow/get";
 import { handleWorkflowUpdate } from "@/route/workflow/update";
 
 const api = new Hono();
+
+// Apply rate limiting to all API routes (100 requests per minute per IP)
+api.use(rateLimiter({ windowMs: 60 * 1000, max: 100 }));
 
 // Workflow endpoints
 api
